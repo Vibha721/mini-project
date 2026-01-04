@@ -12,14 +12,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Slider } from "@/components/ui/slider"
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
-import { 
-  Calendar, TrendingUp, Smile, Meh, Frown, Heart, Plus, Brain, Clock, Users, Award, 
-  ArrowRight, CheckCircle, Play, AlertCircle, Sparkles, Moon, BookOpen, Star, 
-  Volume2, BookMarked, Pause, Square, PlayCircle, Loader2, Flower2, Wind, 
+import {
+  Calendar, TrendingUp, Smile, Meh, Frown, Heart, Plus, Brain, Clock, Users, Award,
+  ArrowRight, CheckCircle, Play, AlertCircle, Sparkles, Moon, BookOpen, Star,
+  Volume2, BookMarked, Pause, Square, PlayCircle, Loader2, Flower2, Wind,
   Waves, Sun, Leaf, Activity, Timer, Zap
 } from "lucide-react"
 import Link from "next/link"
 import quizService from "@/services/quiz"
+import moodService from "@/services/mood"
 import { useToast } from "@/components/ui/use-toast"
 import { getToken } from "@/services/auth"
 import { useRouter } from "next/navigation"
@@ -352,7 +353,7 @@ export default function SelfCarePage() {
   const [speechVolume, setSpeechVolume] = useState(1.0)
   const synthRef = useRef<SpeechSynthesis | null>(null)
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null)
-  
+
   // Tracker state
   const [selectedMood, setSelectedMood] = useState<number | null>(null)
   const [notes, setNotes] = useState("")
@@ -363,7 +364,7 @@ export default function SelfCarePage() {
     bestDay: { date: string; mood: number } | null;
   } | null>(null)
   const [loadingMoods, setLoadingMoods] = useState(false)
-  
+
   // Quizzes state
   const [quizzes, setQuizzes] = useState<any[]>([])
   const [selectedCategory, setSelectedCategory] = useState("All")
@@ -382,7 +383,7 @@ export default function SelfCarePage() {
           setAuthError(true)
           return
         }
-        
+
         const response = await quizService.getAllQuizzes()
         if (response.success) {
           setQuizzes(response.data.map((quiz: any) => ({
@@ -414,15 +415,15 @@ export default function SelfCarePage() {
   useEffect(() => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       synthRef.current = window.speechSynthesis
-      
+
       const loadVoices = () => {
         const voices = synthRef.current?.getVoices() || []
         if (voices.length > 0) {
           setAvailableVoices(voices)
           // Prefer a female voice for bedtime stories, or default to first available
           if (!selectedVoice) {
-            const preferredVoice = voices.find(v => 
-              v.name.toLowerCase().includes('female') || 
+            const preferredVoice = voices.find(v =>
+              v.name.toLowerCase().includes('female') ||
               v.name.toLowerCase().includes('zira') ||
               v.name.toLowerCase().includes('samantha') ||
               v.name.toLowerCase().includes('karen') ||
@@ -432,20 +433,20 @@ export default function SelfCarePage() {
           }
         }
       }
-      
+
       // Try loading immediately
       loadVoices()
-      
+
       // Some browsers load voices asynchronously
       if (synthRef.current.onvoiceschanged !== undefined) {
         synthRef.current.onvoiceschanged = loadVoices
       }
-      
+
       // Also try loading after a short delay (some browsers need this)
       const timeoutId = setTimeout(() => {
         loadVoices()
       }, 100)
-      
+
       // Force a refresh of voices (some browsers need this)
       if (synthRef.current.getVoices().length === 0) {
         // Trigger voiceschanged event by speaking and canceling
@@ -453,7 +454,7 @@ export default function SelfCarePage() {
         synthRef.current.speak(tempUtterance)
         synthRef.current.cancel()
       }
-      
+
       return () => {
         clearTimeout(timeoutId)
         // Cleanup: stop any ongoing speech when component unmounts
@@ -545,7 +546,7 @@ export default function SelfCarePage() {
 
   const getRandomColor = () => {
     const colors = [
-      "bg-blue-500", "bg-purple-500", "bg-green-500", "bg-indigo-500", 
+      "bg-blue-500", "bg-purple-500", "bg-green-500", "bg-indigo-500",
       "bg-orange-500", "bg-teal-500", "bg-pink-500", "bg-red-500"
     ]
     return colors[Math.floor(Math.random() * colors.length)]
@@ -609,7 +610,7 @@ export default function SelfCarePage() {
     try {
       setLoadingMoods(true)
       const response = await moodService.logMood(selectedMood, notes)
-      
+
       if (response.success) {
         setSelectedMood(null)
         setNotes("")
@@ -617,7 +618,7 @@ export default function SelfCarePage() {
           title: "Mood Logged",
           description: response.message || "Your mood has been recorded successfully!",
         })
-        
+
         // Immediately reload mood data to show the update
         const statsResponse = await moodService.getMoodStats(7)
         if (statsResponse.success && statsResponse.data) {
@@ -651,8 +652,8 @@ export default function SelfCarePage() {
     }
   }
 
-  const averageMood = moodStats?.averageMood || (moodData.length > 0 
-    ? moodData.reduce((sum, entry) => sum + entry.mood, 0) / moodData.length 
+  const averageMood = moodStats?.averageMood || (moodData.length > 0
+    ? moodData.reduce((sum, entry) => sum + entry.mood, 0) / moodData.length
     : 0)
   const categories = ["All", ...Array.from(new Set(quizzes.map(quiz => quiz.category)))]
   const filteredQuizzes = selectedCategory === "All" ? quizzes : quizzes.filter((quiz) => quiz.category === selectedCategory)
@@ -746,12 +747,12 @@ export default function SelfCarePage() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold text-foreground">
-                    {loadingMoods ? '...' : moodStats?.bestDay 
+                    {loadingMoods ? '...' : moodStats?.bestDay
                       ? new Date(moodStats.bestDay.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
                       : 'N/A'}
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    {moodStats?.bestDay 
+                    {moodStats?.bestDay
                       ? `${moodStats.bestDay.mood >= 8 ? 'Excellent' : moodStats.bestDay.mood >= 6 ? 'Good' : 'Okay'} mood`
                       : 'No entries yet'}
                   </p>
@@ -815,11 +816,10 @@ export default function SelfCarePage() {
                           <Button
                             key={option.value}
                             variant={selectedMood === option.value ? "default" : "outline"}
-                            className={`h-12 flex flex-col gap-1 ${
-                              selectedMood === option.value
+                            className={`h-12 flex flex-col gap-1 ${selectedMood === option.value
                                 ? "bg-primary text-primary-foreground"
                                 : "bg-transparent hover:bg-accent"
-                            }`}
+                              }`}
                             onClick={() => setSelectedMood(option.value)}
                           >
                             <Icon className="w-4 h-4" />
@@ -898,8 +898,8 @@ export default function SelfCarePage() {
                               <div>
                                 <p className="font-medium text-foreground">{entry.label}</p>
                                 <p className="text-sm text-muted-foreground">
-                                  {entryDate.toLocaleDateString('en-US', { 
-                                    month: 'short', 
+                                  {entryDate.toLocaleDateString('en-US', {
+                                    month: 'short',
                                     day: 'numeric',
                                     year: 'numeric'
                                   })}
@@ -1144,7 +1144,7 @@ export default function SelfCarePage() {
                   <ArrowRight className="w-4 h-4 mr-2 rotate-180" />
                   Back to Stories
                 </Button>
-                
+
                 {bedtimeStories.find(s => s.id === selectedStory) && (() => {
                   const story = bedtimeStories.find(s => s.id === selectedStory)!
                   return (
@@ -1284,7 +1284,7 @@ export default function SelfCarePage() {
                                   Play Story
                                 </Button>
                               )}
-                              
+
                               {isPlaying && !isPaused && (
                                 <>
                                   <Button
@@ -1341,8 +1341,8 @@ export default function SelfCarePage() {
                                           const voices = synthRef.current.getVoices()
                                           if (voices.length > 0) {
                                             setAvailableVoices(voices)
-                                            const preferredVoice = voices.find(v => 
-                                              v.name.toLowerCase().includes('female') || 
+                                            const preferredVoice = voices.find(v =>
+                                              v.name.toLowerCase().includes('female') ||
                                               v.name.toLowerCase().includes('zira') ||
                                               v.name.toLowerCase().includes('samantha') ||
                                               v.name.toLowerCase().includes('karen')
@@ -1367,7 +1367,7 @@ export default function SelfCarePage() {
                                 </AlertDescription>
                               </Alert>
                             )}
-                            
+
                             {availableVoices.length > 0 && !selectedVoice && (
                               <Alert>
                                 <AlertCircle className="h-4 w-4" />
@@ -1698,18 +1698,16 @@ export default function SelfCarePage() {
                           {activity.steps.map((step, index) => (
                             <div
                               key={index}
-                              className={`p-4 rounded-lg border transition-all ${
-                                currentStep === index
+                              className={`p-4 rounded-lg border transition-all ${currentStep === index
                                   ? 'border-primary bg-primary/5'
                                   : 'border-border/50 bg-card/30'
-                              }`}
+                                }`}
                             >
                               <div className="flex items-start gap-3">
-                                <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-                                  currentStep === index
+                                <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${currentStep === index
                                     ? 'bg-primary text-primary-foreground'
                                     : 'bg-muted text-muted-foreground'
-                                }`}>
+                                  }`}>
                                   <span className="text-sm font-semibold">{index + 1}</span>
                                 </div>
                                 <p className="flex-1 text-foreground leading-relaxed">{step}</p>
