@@ -99,7 +99,7 @@ const QuizResult: React.FC<QuizResultProps> = ({ result, quizTitle, onRetake }) 
           >
             Retake Quiz
           </Button>
-          <Link href="/dashboard/quizzes" className="flex-1">
+          <Link href="/dashboard/self-care?tab=quizzes" className="flex-1">
             <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
               More Quizzes
               <ArrowRight className="w-4 h-4 ml-2" />

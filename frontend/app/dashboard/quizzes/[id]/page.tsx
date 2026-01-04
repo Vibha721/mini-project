@@ -88,7 +88,7 @@ export default function QuizPage({ params }: { params: { id: string } }) {
       <div className="p-8">
         <div className="max-w-2xl mx-auto">
           <Link
-            href="/dashboard/quizzes"
+            href="/dashboard/self-care?tab=quizzes"
             className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-6"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -190,7 +190,7 @@ export default function QuizPage({ params }: { params: { id: string } }) {
       <div className="p-8">
         <div className="max-w-2xl mx-auto">
           <Link
-            href="/dashboard/quizzes"
+            href="/dashboard/self-care?tab=quizzes"
             className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-6"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -215,7 +215,7 @@ export default function QuizPage({ params }: { params: { id: string } }) {
       <div className="p-8">
         <div className="max-w-2xl mx-auto">
           <Link
-            href="/dashboard/quizzes"
+            href="/dashboard/self-care?tab=quizzes"
             className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-6"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -242,7 +242,7 @@ export default function QuizPage({ params }: { params: { id: string } }) {
       <div className="p-8">
         <div className="max-w-2xl mx-auto">
           <Link
-            href="/dashboard/quizzes"
+            href="/dashboard/self-care?tab=quizzes"
             className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-6"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -253,7 +253,7 @@ export default function QuizPage({ params }: { params: { id: string } }) {
             <CardTitle className="mb-4">Quiz Not Found</CardTitle>
             <CardDescription>The quiz you're looking for doesn't exist or has been removed.</CardDescription>
             <Button className="mt-6" asChild>
-              <Link href="/dashboard/quizzes">Back to All Quizzes</Link>
+              <Link href="/dashboard/self-care?tab=quizzes">Back to All Quizzes</Link>
             </Button>
           </Card>
         </div>

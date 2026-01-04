@@ -69,7 +69,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       console.warn('Login safety timeout triggered');
       setLoading(false);
       setError('Login request timed out. Please try again.');
-    }, 15000); // 15 second safety net
+    }, 8000); // 8 second safety net (reduced from 15s)
     
     try {
       const response = await authService.login({ email, password });

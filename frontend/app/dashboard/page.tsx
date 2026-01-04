@@ -75,37 +75,17 @@ export default function DashboardPage() {
             <Card className="border-border/50 bg-card/50 backdrop-blur-sm hover:shadow-lg transition-all duration-300 group">
               <CardHeader>
                 <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
-                  <TrendingUp className="w-6 h-6 text-primary" />
+                  <Sparkles className="w-6 h-6 text-primary" />
                 </div>
-                <CardTitle className="text-lg">Track Your Mood</CardTitle>
+                <CardTitle className="text-lg">Self Care</CardTitle>
                 <CardDescription>
-                  Log how you're feeling today and monitor your emotional patterns over time.
+                  Track your mood and explore mental health quizzes to support your well-being journey.
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Link href="/dashboard/tracker">
-                  <Button variant="outline" className="w-full bg-transparent">
-                    Open Tracker
-                    <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
-                </Link>
-              </CardContent>
-            </Card>
-
-            <Card className="border-border/50 bg-card/50 backdrop-blur-sm hover:shadow-lg transition-all duration-300 group">
-              <CardHeader>
-                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
-                  <Brain className="w-6 h-6 text-primary" />
-                </div>
-                <CardTitle className="text-lg">Take a Quiz</CardTitle>
-                <CardDescription>
-                  Explore interactive quizzes to learn more about mental health and self-awareness.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Link href="/dashboard/quizzes">
-                  <Button variant="outline" className="w-full bg-transparent">
-                    Browse Quizzes
+                <Link href="/dashboard/self-care">
+                  <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
+                    Open Self Care
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </Button>
                 </Link>

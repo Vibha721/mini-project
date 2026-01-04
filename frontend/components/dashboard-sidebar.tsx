@@ -1,7 +1,7 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { Heart, Home, MessageCircle, TrendingUp, Brain, User, LogOut, FileText } from "lucide-react"
+import { Heart, Home, MessageCircle, Sparkles, User, LogOut, FileText } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
@@ -10,8 +10,7 @@ import { useAuth } from "@/contexts/auth-context"
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: Home },
   { name: "Chatbot", href: "/dashboard/chatbot", icon: MessageCircle },
-  { name: "Tracker", href: "/dashboard/tracker", icon: TrendingUp },
-  { name: "Quizzes", href: "/dashboard/quizzes", icon: Brain },
+  { name: "Self Care", href: "/dashboard/self-care", icon: Sparkles },
   { name: "Medical Records", href: "/dashboard/medical-records", icon: FileText },
   { name: "Profile", href: "/dashboard/profile", icon: User },
 ]

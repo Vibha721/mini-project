@@ -87,7 +87,7 @@ const authService = {
       const timeoutId = setTimeout(() => {
         console.warn('⏱️ Login request timeout - aborting');
         controller.abort();
-      }, 10000); // 10 second timeout
+      }, 5000); // 5 second timeout (reduced from 10s)
       
       const response = await fetch(`${API_URL}/auth/login`, {
         method: 'POST',

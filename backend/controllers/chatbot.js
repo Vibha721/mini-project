@@ -99,7 +99,7 @@ class ChatbotController {
           response = this.groqService.formatMedicalRecordsResponse(patientContext);
         }
       }
-      
+
       // Update conversation history
       this.updateConversationHistory(sessionId, message, response);
 
