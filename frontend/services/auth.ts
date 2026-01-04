@@ -64,11 +64,11 @@ const authService = {
       });
 
       const data = await response.json();
-      
+
       if (data.success && data.token) {
         setToken(data.token);
       }
-      
+
       return data;
     } catch (error) {
       console.error('Registration error:', error);
@@ -79,16 +79,16 @@ const authService = {
   // Log in an existing user
   login: async (userData: LoginData): Promise<AuthResponse> => {
     try {
-      console.log('🔐 Attempting login to:', `${API_URL}/auth/login`);
-      console.log('📧 Email:', userData.email);
-      console.log('🔑 Password length:', userData.password?.length || 0);
-      
+      console.log('Attempting login to:', `${API_URL}/auth/login`);
+      console.log('Email:', userData.email);
+      console.log('Password length:', userData.password?.length || 0);
+
       const controller = new AbortController();
       const timeoutId = setTimeout(() => {
-        console.warn('⏱️ Login request timeout - aborting');
+        console.warn('Login request timeout - aborting');
         controller.abort();
       }, 5000); // 5 second timeout (reduced from 10s)
-      
+
       const response = await fetch(`${API_URL}/auth/login`, {
         method: 'POST',
         headers: {
@@ -99,48 +99,48 @@ const authService = {
       });
 
       clearTimeout(timeoutId);
-      console.log('📡 Login response status:', response.status);
-      console.log('📡 Response ok:', response.ok);
+      console.log('Login response status:', response.status);
+      console.log('Response ok:', response.ok);
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error('❌ Login error response (text):', errorText);
+        console.error('Login error response (text):', errorText);
         let errorData;
         try {
           errorData = JSON.parse(errorText);
         } catch {
           errorData = { message: errorText || 'Request failed' };
         }
-        console.error('❌ Login error response (parsed):', errorData);
-        return { 
-          success: false, 
-          message: errorData.message || `Server error: ${response.status}` 
+        console.error('Login error response (parsed):', errorData);
+        return {
+          success: false,
+          message: errorData.message || `Server error: ${response.status}`
         };
       }
 
       const responseText = await response.text();
-      console.log('📦 Response body (text):', responseText.substring(0, 100));
-      
+      console.log('Response body (text):', responseText.substring(0, 100));
+
       let data;
       try {
         data = JSON.parse(responseText);
       } catch (e) {
-        console.error('❌ Failed to parse response as JSON:', e);
+        console.error('Failed to parse response as JSON:', e);
         return { success: false, message: 'Invalid response from server' };
       }
-      
-      console.log('✅ Login response parsed:', { success: data.success, hasToken: !!data.token });
-      
+
+      console.log('Login response parsed:', { success: data.success, hasToken: !!data.token });
+
       if (data.success && data.token) {
         setToken(data.token);
-        console.log('🔑 Token saved to cookie');
+        console.log('Token saved to cookie');
       }
-      
+
       return data;
     } catch (error: any) {
-      console.error('💥 Login catch error:', error);
-      console.error('💥 Error name:', error.name);
-      console.error('💥 Error message:', error.message);
+      console.error('Login catch error:', error);
+      console.error('Error name:', error.name);
+      console.error('Error message:', error.message);
       if (error.name === 'AbortError') {
         return { success: false, message: 'Request timed out. Please check your connection and try again.' };
       }
@@ -155,7 +155,7 @@ const authService = {
   getCurrentUser: async (): Promise<{ success: boolean; data?: UserData; message?: string }> => {
     try {
       const token = getToken();
-      
+
       if (!token) {
         return { success: false, message: 'Not authenticated' };
       }
@@ -185,7 +185,7 @@ const authService = {
   getMedicalRecords: async (): Promise<{ success: boolean; data?: any; message?: string }> => {
     try {
       const token = getToken();
-      
+
       if (!token) {
         console.error('No authentication token found');
         return { success: false, message: 'Not authenticated. Please log in again.' };
@@ -208,9 +208,9 @@ const authService = {
         if (contentType && contentType.includes('text/html')) {
           // Server returned HTML error page (route doesn't exist)
           console.error('Medical records route not found - server may need restart');
-          return { 
-            success: false, 
-            message: 'Medical records endpoint not found. Please restart the backend server.' 
+          return {
+            success: false,
+            message: 'Medical records endpoint not found. Please restart the backend server.'
           };
         }
         const errorData = await response.json().catch(() => ({ message: `HTTP ${response.status}` }));
@@ -234,7 +234,7 @@ const authService = {
   linkPatientByName: async (patientName: string): Promise<{ success: boolean; data?: any; message?: string }> => {
     try {
       const token = getToken();
-      
+
       if (!token) {
         return { success: false, message: 'Not authenticated' };
       }
