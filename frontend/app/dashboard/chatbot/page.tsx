@@ -32,10 +32,42 @@ export default function ChatbotPage() {
   const scrollAreaRef = useRef<HTMLDivElement>(null)
   const { isAuthenticated, user } = useAuth()
 
-  // Initialize chat session on component mount
+  // Initialize chat session on component mount - restore from sessionStorage if available
   useEffect(() => {
-    initializeChatSession()
+    const storedSessionId = sessionStorage.getItem('chatbot_session_id')
+    const storedMessages = sessionStorage.getItem('chatbot_messages')
+
+    if (storedSessionId && storedMessages) {
+      try {
+        const parsedMessages = JSON.parse(storedMessages).map((msg: any) => ({
+          ...msg,
+          timestamp: new Date(msg.timestamp)
+        }))
+        setSessionId(storedSessionId)
+        setMessages(parsedMessages)
+        setConnectionStatus('connected')
+        setIsInitializing(false)
+      } catch (e) {
+        // If parsing fails, start fresh
+        initializeChatSession()
+      }
+    } else {
+      initializeChatSession()
+    }
   }, [])
+
+  // Save session and messages to sessionStorage whenever they change
+  useEffect(() => {
+    if (sessionId) {
+      sessionStorage.setItem('chatbot_session_id', sessionId)
+    }
+  }, [sessionId])
+
+  useEffect(() => {
+    if (messages.length > 0) {
+      sessionStorage.setItem('chatbot_messages', JSON.stringify(messages))
+    }
+  }, [messages])
 
   // Auto-scroll to bottom when new messages are added
   useEffect(() => {
@@ -55,18 +87,18 @@ export default function ChatbotPage() {
 
       // First check chatbot status
       const statusResponse = await chatbotService.getStatus()
-      
+
       if (!statusResponse.success) {
         throw new Error(statusResponse.error || 'Unable to connect to chatbot service')
       }
 
       // Start a new session
       const sessionResponse = await chatbotService.startSession()
-      
+
       if (sessionResponse.success && sessionResponse.data) {
         setSessionId(sessionResponse.data.sessionId)
         setConnectionStatus('connected')
-        
+
         // Add welcome message to chat
         const welcomeMessage: Message = {
           id: 'welcome-' + Date.now(),
@@ -105,7 +137,7 @@ export default function ChatbotPage() {
 
     try {
       const response = await chatbotService.sendMessage(messageToSend, sessionId)
-      
+
       if (response.success && response.data) {
         const aiResponse: Message = {
           id: 'ai-' + Date.now(),
@@ -120,7 +152,7 @@ export default function ChatbotPage() {
     } catch (error) {
       console.error('Error sending message:', error)
       setError(error instanceof Error ? error.message : 'Failed to send message')
-      
+
       // Add error message to chat
       const errorMessage: Message = {
         id: 'error-' + Date.now(),
@@ -143,13 +175,21 @@ export default function ChatbotPage() {
 
   const handleRetryConnection = () => {
     setError(null)
+    // Clear stored session so we get a fresh one
+    sessionStorage.removeItem('chatbot_session_id')
+    sessionStorage.removeItem('chatbot_messages')
     initializeChatSession()
   }
 
   const handleClearChat = async () => {
+    // Clear sessionStorage
+    sessionStorage.removeItem('chatbot_session_id')
+    sessionStorage.removeItem('chatbot_messages')
+
     if (!sessionId || !isAuthenticated) {
-      // For anonymous users or no session, just clear local messages
+      // For anonymous users or no session, just clear local messages and start new session
       setMessages([])
+      initializeChatSession()
       return
     }
 
@@ -157,6 +197,8 @@ export default function ChatbotPage() {
       const response = await chatbotService.clearChatHistory(sessionId)
       if (response.success) {
         setMessages([])
+        // Start a fresh session
+        initializeChatSession()
       } else {
         console.error('Failed to clear chat history:', response.error)
       }
@@ -220,9 +262,9 @@ export default function ChatbotPage() {
             <AlertCircle className="h-4 w-4" />
             <AlertDescription className="flex items-center justify-between">
               <span>{error}</span>
-              <Button 
-                variant="outline" 
-                size="sm" 
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={handleRetryConnection}
                 className="ml-2"
               >
@@ -242,7 +284,7 @@ export default function ChatbotPage() {
               <p className="text-muted-foreground">Start a conversation with your AI companion</p>
             </div>
           )}
-          
+
           {messages.map((message) => (
             <div
               key={message.id}
@@ -257,20 +299,18 @@ export default function ChatbotPage() {
               )}
 
               <div
-                className={`max-w-2xl rounded-2xl px-4 py-3 ${
-                  message.sender === "user"
-                    ? "bg-primary text-primary-foreground ml-12"
-                    : "bg-muted/50 text-foreground mr-12"
-                }`}
+                className={`max-w-2xl rounded-2xl px-4 py-3 ${message.sender === "user"
+                  ? "bg-primary text-primary-foreground ml-12"
+                  : "bg-muted/50 text-foreground mr-12"
+                  }`}
               >
-                <MarkdownMessage 
-                  content={message.content} 
+                <MarkdownMessage
+                  content={message.content}
                   isUserMessage={message.sender === "user"}
                 />
                 <p
-                  className={`text-xs mt-2 ${
-                    message.sender === "user" ? "text-primary-foreground/70" : "text-muted-foreground"
-                  }`}
+                  className={`text-xs mt-2 ${message.sender === "user" ? "text-primary-foreground/70" : "text-muted-foreground"
+                    }`}
                 >
                   {message.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                 </p>
@@ -285,7 +325,7 @@ export default function ChatbotPage() {
               )}
             </div>
           ))}
-          
+
           {/* Loading indicator */}
           {isLoading && (
             <div className="flex gap-3 justify-start">

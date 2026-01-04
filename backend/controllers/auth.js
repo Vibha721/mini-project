@@ -11,9 +11,9 @@ exports.register = async (req, res) => {
     // Check if user exists
     const userExists = await User.findOne({ email });
     if (userExists) {
-      return res.status(400).json({ 
-        success: false, 
-        message: 'User already exists' 
+      return res.status(400).json({
+        success: false,
+        message: 'User already exists'
       });
     }
 
@@ -43,9 +43,9 @@ exports.login = async (req, res) => {
 
     // Validate email & password
     if (!email || !password) {
-      return res.status(400).json({ 
-        success: false, 
-        message: 'Please provide an email and password' 
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide an email and password'
       });
     }
 
@@ -53,25 +53,25 @@ exports.login = async (req, res) => {
     const user = await User.findOne({ email }).select('+password');
     if (!user) {
       console.log(`[Login] User not found: ${email}`);
-      return res.status(401).json({ 
-        success: false, 
-        message: 'Invalid credentials' 
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid credentials'
       });
     }
 
     console.log(`[Login] User found: ${user.email}, checking password...`);
-    
+
     // Check if password matches
     const isMatch = await user.matchPassword(password);
     if (!isMatch) {
       console.log(`[Login] Password mismatch for: ${email}`);
-      return res.status(401).json({ 
-        success: false, 
-        message: 'Invalid credentials' 
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid credentials'
       });
     }
 
-    console.log(`[Login] ✅ Successful login for: ${email}`);
+    console.log(`[Login] Successful login for: ${email}`);
 
     sendTokenResponse(user, 200, res);
   } catch (error) {
@@ -109,7 +109,7 @@ exports.getMe = async (req, res) => {
 exports.getMedicalRecords = async (req, res) => {
   try {
     const user = await User.findById(req.user.id);
-    
+
     if (!user) {
       return res.status(404).json({
         success: false,
@@ -123,28 +123,28 @@ exports.getMedicalRecords = async (req, res) => {
       const userName = user.name.toLowerCase();
       const nameParts = userName.split(' ');
       const firstName = nameParts[0];
-      
+
       // Search for patient with matching first name
       const patient = await Patient.findOne({
         patient_name: { $regex: new RegExp(firstName, 'i') }
       });
-      
+
       if (patient) {
         // Auto-link the patient to the user
         user.patientId = patient._id;
         await user.save();
         console.log(`Auto-linked user ${user.name} to patient ${patient.patient_name}`);
-        
+
         // Convert Mongoose document to plain object
         const patientData = patient.toObject ? patient.toObject() : patient;
-        
+
         return res.status(200).json({
           success: true,
           data: patientData,
           message: 'Medical records found and linked automatically'
         });
       }
-      
+
       return res.status(200).json({
         success: true,
         data: null,
@@ -154,7 +154,7 @@ exports.getMedicalRecords = async (req, res) => {
 
     // Fetch patient data
     const patient = await Patient.findById(user.patientId);
-    
+
     if (!patient) {
       return res.status(404).json({
         success: false,
@@ -185,7 +185,7 @@ exports.linkPatientByName = async (req, res) => {
   try {
     const { patientName } = req.body;
     const user = await User.findById(req.user.id);
-    
+
     if (!user) {
       return res.status(404).json({
         success: false,

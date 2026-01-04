@@ -44,7 +44,7 @@ export default function MedicalRecordsPage() {
     try {
       setLoading(true)
       console.log('[Medical Records] Fetching medical records...')
-      
+
       // Check if user is authenticated first
       const token = authService.isAuthenticated();
       if (!token) {
@@ -57,13 +57,13 @@ export default function MedicalRecordsPage() {
         setLoading(false)
         return
       }
-      
+
       const response = await authService.getMedicalRecords()
       console.log('[Medical Records] Full Response:', JSON.stringify(response, null, 2))
-      
+
       // Check if response has data
       if (response && response.success && response.data) {
-        console.log('[Medical Records] ✅ Records loaded successfully')
+        console.log('[Medical Records] Records loaded successfully')
         console.log('[Medical Records] Data:', response.data)
         setRecords(response.data)
       } else if (response && response.success && !response.data && response.message) {
@@ -108,7 +108,7 @@ export default function MedicalRecordsPage() {
           const response = await authService.linkPatientByName(name)
           console.log(`[Medical Records] Link response for "${name}":`, response)
           if (response && response.success && response.data) {
-            console.log('[Medical Records] ✅ Auto-linked successfully!')
+            console.log('[Medical Records] Auto-linked successfully!')
             setRecords(response.data)
             toast({
               title: "Success",
@@ -139,7 +139,7 @@ export default function MedicalRecordsPage() {
     try {
       setLinking(true)
       const response = await authService.linkPatientByName(patientName)
-      
+
       if (response.success && response.data) {
         setRecords(response.data)
         setPatientName("")
@@ -209,78 +209,78 @@ export default function MedicalRecordsPage() {
           </Button>
         </div>
 
-               {!records ? (
-                 /* Link Patient Section */
-                 <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
-                   <CardHeader>
-                     <div className="flex items-center gap-2">
-                       <Link2 className="w-5 h-5 text-primary" />
-                       <CardTitle>Link Your Medical Records</CardTitle>
-                     </div>
-                     <CardDescription>
-                       Connect your account to your medical records by searching for your patient name
-                     </CardDescription>
-                   </CardHeader>
-                   <CardContent className="space-y-4">
-                     <div className="space-y-2">
-                       <Label htmlFor="patientName">Patient Name</Label>
-                       <div className="flex gap-2">
-                         <Input
-                           id="patientName"
-                           placeholder="Enter your name (e.g., Vibha)"
-                           value={patientName}
-                           onChange={(e) => setPatientName(e.target.value)}
-                           className="bg-background border-border/60 focus:border-primary"
-                           onKeyPress={(e) => e.key === 'Enter' && handleLinkPatient()}
-                         />
-                         <Button
-                           onClick={handleLinkPatient}
-                           disabled={linking || !patientName.trim()}
-                           className="bg-primary hover:bg-primary/90"
-                         >
-                           {linking ? (
-                             <>
-                               <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                               Linking...
-                             </>
-                           ) : (
-                             <>
-                               <Search className="w-4 h-4 mr-2" />
-                               Search
-                             </>
-                           )}
-                         </Button>
-                       </div>
-                       <p className="text-xs text-muted-foreground">
-                         Enter your first name or full name to search for your medical records
-                       </p>
-                       <div className="pt-2 space-y-2">
-                         <Button
-                           onClick={() => {
-                             setPatientName("Vibha")
-                             handleLinkPatient()
-                           }}
-                           disabled={linking}
-                           variant="outline"
-                           className="w-full"
-                         >
-                           <Link2 className="w-4 h-4 mr-2" />
-                           Quick Link: Load Vibha's Records
-                         </Button>
-                         <Button
-                           onClick={fetchMedicalRecords}
-                           disabled={loading}
-                           variant="default"
-                           className="w-full bg-primary hover:bg-primary/90"
-                         >
-                           <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
-                           {loading ? 'Loading...' : 'Load My Records'}
-                         </Button>
-                       </div>
-                     </div>
-                   </CardContent>
-                 </Card>
-               ) : (
+        {!records ? (
+          /* Link Patient Section */
+          <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <Link2 className="w-5 h-5 text-primary" />
+                <CardTitle>Link Your Medical Records</CardTitle>
+              </div>
+              <CardDescription>
+                Connect your account to your medical records by searching for your patient name
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="patientName">Patient Name</Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="patientName"
+                    placeholder="Enter your name (e.g., Vibha)"
+                    value={patientName}
+                    onChange={(e) => setPatientName(e.target.value)}
+                    className="bg-background border-border/60 focus:border-primary"
+                    onKeyPress={(e) => e.key === 'Enter' && handleLinkPatient()}
+                  />
+                  <Button
+                    onClick={handleLinkPatient}
+                    disabled={linking || !patientName.trim()}
+                    className="bg-primary hover:bg-primary/90"
+                  >
+                    {linking ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Linking...
+                      </>
+                    ) : (
+                      <>
+                        <Search className="w-4 h-4 mr-2" />
+                        Search
+                      </>
+                    )}
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Enter your first name or full name to search for your medical records
+                </p>
+                <div className="pt-2 space-y-2">
+                  <Button
+                    onClick={() => {
+                      setPatientName("Vibha")
+                      handleLinkPatient()
+                    }}
+                    disabled={linking}
+                    variant="outline"
+                    className="w-full"
+                  >
+                    <Link2 className="w-4 h-4 mr-2" />
+                    Quick Link: Load Vibha's Records
+                  </Button>
+                  <Button
+                    onClick={fetchMedicalRecords}
+                    disabled={loading}
+                    variant="default"
+                    className="w-full bg-primary hover:bg-primary/90"
+                  >
+                    <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+                    {loading ? 'Loading...' : 'Load My Records'}
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ) : (
           /* Medical Records Display */
           <div className="space-y-6">
             {/* Patient Information */}

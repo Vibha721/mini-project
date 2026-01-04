@@ -6,7 +6,7 @@ class ChatbotController {
     this.groqService = new GroqLLMService();
     this.patientService = new PatientContextService();
     this.conversationHistory = new Map(); // Store conversation history by session
-    
+
     // Bind methods to ensure 'this' context
     this.chat = this.chat.bind(this);
     this.startSession = this.startSession.bind(this);
@@ -35,11 +35,11 @@ class ChatbotController {
       // Get patient context if patientId is provided
       let patientContext = '';
       let patientSummary = null;
-      
+
       if (patientId) {
         console.log(`[Chatbot] Patient ID found: ${patientId}`);
         const isValidPatient = await this.patientService.validatePatientAccess(patientId);
-        
+
         if (isValidPatient) {
           patientContext = await this.patientService.getPatientContext(patientId);
           patientSummary = await this.patientService.getPatientSummary(patientId);
@@ -57,23 +57,23 @@ class ChatbotController {
 
       // Get conversation history
       const chatHistory = this.getConversationHistory(sessionId);
-      
+
       // Log before calling generateResponse
       console.log(`[Chatbot] Calling generateResponse with:`);
       console.log(`  - Message: "${message.substring(0, 100)}"`);
       console.log(`  - Patient context: ${patientContext ? 'Yes (' + patientContext.length + ' chars)' : 'No'}`);
       console.log(`  - Chat history: ${chatHistory.length} messages`);
-      
+
       // Generate response using Groq LLM
       let response = await this.groqService.generateResponse(
         message,
         patientContext,
         chatHistory
       );
-      
+
       console.log(`[Chatbot] Response generated (${response ? response.length : 0} chars)`);
       console.log(`[Chatbot] Response preview: "${response ? response.substring(0, 200) : 'null'}..."`);
-      
+
       // Post-process: If LLM gave generic medical records advice but we have patient context, replace it
       if (patientContext && response) {
         const lowerResponse = response.toLowerCase();
@@ -87,15 +87,15 @@ class ChatbotController {
           "vibha medical records seems to be",
           "if you're looking for information"
         ];
-        
+
         const hasGenericResponse = genericIndicators.some(indicator => lowerResponse.includes(indicator));
-        const isRecordsRelated = this.groqService.isMedicalRecordsQuery(message) || 
-                                 message.toLowerCase().includes('medical records') ||
-                                 message.toLowerCase().includes('vibha') ||
-                                 message.toLowerCase().includes('access');
-        
+        const isRecordsRelated = this.groqService.isMedicalRecordsQuery(message) ||
+          message.toLowerCase().includes('medical records') ||
+          message.toLowerCase().includes('vibha') ||
+          message.toLowerCase().includes('access');
+
         if (hasGenericResponse && isRecordsRelated) {
-          console.log('[Chatbot] ⚠️  LLM gave generic response despite having patient context - replacing with direct response');
+          console.log('[Chatbot] LLM gave generic response despite having patient context - replacing with direct response');
           response = this.groqService.formatMedicalRecordsResponse(patientContext);
         }
       }
@@ -173,7 +173,7 @@ class ChatbotController {
   getChatHistory(req, res) {
     try {
       const { sessionId } = req.params;
-      
+
       if (!sessionId) {
         return res.status(400).json({
           success: false,
@@ -207,7 +207,7 @@ class ChatbotController {
   clearHistory(req, res) {
     try {
       const { sessionId } = req.params;
-      
+
       if (!sessionId) {
         return res.status(400).json({
           success: false,
@@ -330,15 +330,15 @@ class ChatbotController {
    */
   updateConversationHistory(sessionId, userMessage, botResponse) {
     if (!sessionId) return;
-    
+
     const history = this.conversationHistory.get(sessionId) || [];
-    
+
     history.push({
       role: 'user',
       content: userMessage,
       timestamp: new Date().toISOString()
     });
-    
+
     history.push({
       role: 'assistant',
       content: botResponse,
@@ -360,7 +360,7 @@ class ChatbotController {
     if (patientSummary) {
       return `Hello! I'm MindSupport AI, your mental health companion. I see you're here for continued support with ${patientSummary.primaryDiagnosis}. I'm here to listen, provide guidance, and support you on your mental health journey. How are you feeling today?`;
     }
-    
+
     return `Hello! I'm MindSupport AI, your compassionate mental health support assistant. I'm here to provide emotional support, mental health information, and guidance. Whether you're dealing with stress, anxiety, depression, or just need someone to talk to, I'm here for you. How can I support you today?`;
   }
 }

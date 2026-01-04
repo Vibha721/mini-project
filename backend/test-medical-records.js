@@ -8,24 +8,24 @@ async function testMedicalRecords() {
   try {
     console.log('Connecting to MongoDB...');
     await mongoose.connect(process.env.MONGODB_URI);
-    console.log('✅ Connected to MongoDB');
+    console.log('Connected to MongoDB');
 
     const user = await User.findOne({ email: 'vibhagothe4@gmail.com' });
     if (!user) {
-      console.error('❌ User not found');
+      console.error('User not found');
       process.exit(1);
     }
 
-    console.log('✅ User found:', user.name);
+    console.log('User found:', user.name);
     console.log('   Patient ID:', user.patientId || 'NOT SET');
 
     if (user.patientId) {
       const patient = await Patient.findById(user.patientId);
       if (patient) {
-        console.log('✅ Patient record found:', patient.patient_name);
+        console.log('Patient record found:', patient.patient_name);
         console.log('   Diagnosis:', patient.diagnosis);
       } else {
-        console.error('❌ Patient record not found with ID:', user.patientId);
+        console.error('Patient record not found with ID:', user.patientId);
       }
     }
 
@@ -50,7 +50,7 @@ async function testMedicalRecords() {
 
     if (response.status === 200) {
       const data = await response.json();
-      console.log('✅ API endpoint working!');
+      console.log('API endpoint working!');
       console.log('   Success:', data.success);
       console.log('   Has data:', !!data.data);
       if (data.data) {
@@ -58,16 +58,16 @@ async function testMedicalRecords() {
       }
     } else {
       const text = await response.text();
-      console.error('❌ API endpoint failed');
+      console.error('API endpoint failed');
       console.log('   Response:', text.substring(0, 200));
-      console.log('\n⚠️  The server may need to be restarted!');
+      console.log('\nThe server may need to be restarted!');
       console.log('   Run: npm run dev (in the backend directory)');
     }
 
     await mongoose.connection.close();
     process.exit(0);
   } catch (error) {
-    console.error('❌ Error:', error.message);
+    console.error('Error:', error.message);
     process.exit(1);
   }
 }
